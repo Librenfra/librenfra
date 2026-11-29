@@ -86,12 +86,14 @@ PY
 mail_roundtrip() { mail_py "$ca" "$mail_ip" "$mail_fqdn" "$user" "$password" "$address" "$subject"; }
 mailbox_exists() { on mail sudo test -d "/var/vmail/$user"; }
 # Pod'un çıktısı: nslookup <dc> ve _ldap._tcp SRV kaydı, kümenin DNS'i (CoreDNS) üzerinden.
+# Düğümler yeni açıldıysa pod ağı birkaç saniye hazır olmayabilir; pod bir dakika boyunca dener.
 pod_queries_directory() {
     local out
     out=$(on k8s-cp sudo env KUBECONFIG=/etc/kubernetes/admin.conf bash -s "$user" "$dc_fqdn" "$domain" <<'SH'
 pod=$1 dc=$2 domain=$3
 kubectl run "$pod" --image=docker.io/library/busybox:1.37 --restart=Never --command -- \
-    sh -c "nslookup $dc; nslookup -type=SRV _ldap._tcp.$domain" >/dev/null || exit 1
+    sh -c "for t in 1 2 3 4 5 6 7 8 9 10 11 12; do nslookup $dc >/dev/null && break; sleep 5; done
+           nslookup $dc; nslookup -type=SRV _ldap._tcp.$domain" >/dev/null || exit 1
 for _ in $(seq 90); do
     s=$(kubectl get pod "$pod" -o jsonpath='{.status.phase}')
     [ "$s" = Succeeded ] || [ "$s" = Failed ] && break
