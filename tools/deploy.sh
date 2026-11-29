@@ -56,7 +56,8 @@ ANSIBLE_LOCALHOST_WARNING=False ANSIBLE_INVENTORY_UNPARSED_WARNING=False \
 echo "== bootc makineleri"
 while read -r name role address; do
     [ "$role" = ops ] && continue
-    bash "$root/tools/update.sh" "$address" "$registry/$role:$version" || {
+    # update.sh'in ssh'ı stdin'i okur; döngünün makine listesini tüketmesin.
+    bash "$root/tools/update.sh" "$address" "$registry/$role:$version" < /dev/null || {
         echo "$name güncellenemedi; kurulum durdu" >&2
         exit 1
     }
