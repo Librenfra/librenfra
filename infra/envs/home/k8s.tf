@@ -44,6 +44,8 @@ resource "proxmox_download_file" "k8s" {
   node_name    = var.node_name
   url          = "${var.release_base_url}/v${var.release}/librenfra-k8s-${var.release}.qcow2"
   file_name    = "librenfra-k8s-${var.release}.qcow2"
+  # Proxmox GitHub'dan yavaş indirdiğinde varsayılan 10 dakika yetmiyor.
+  upload_timeout = 3600
 }
 
 module "k8s" {

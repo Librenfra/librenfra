@@ -15,6 +15,8 @@ resource "proxmox_download_file" "ops" {
   node_name    = var.node_name
   url          = "${var.release_base_url}/v${var.release}/librenfra-ops-${var.release}.qcow2"
   file_name    = "librenfra-ops-${var.release}.qcow2"
+  # Proxmox GitHub'dan yavaş indirdiğinde varsayılan 10 dakika yetmiyor.
+  upload_timeout = 3600
 }
 
 module "ops" {
