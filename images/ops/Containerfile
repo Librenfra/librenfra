@@ -45,6 +45,11 @@ RUN chmod 0755 /usr/libexec/librenfra/* \
         librenfra-runner.service librenfra-self-update.path cloud-init.target \
     && systemctl mask bootc-fetch-apply-updates.timer
 
+# systemd-gpt-auto-generator ESP'yi /boot'a automount ediyor; ostree /boot'u kendisi bağlar ve
+# kapanışta automount yüzünden aşamalı imajı yazamıyor ("Remounting /boot read-write").
+RUN mkdir -p /etc/systemd/system-generators \
+    && ln -s /dev/null /etc/systemd/system-generators/systemd-gpt-auto-generator
+
 ARG VERSION=0.0.0-dev
 LABEL org.opencontainers.image.version="${VERSION}"
 RUN mkdir -p /usr/lib/librenfra && echo "${VERSION}" > /usr/lib/librenfra/ops-version

@@ -38,6 +38,14 @@ if ! on sudo bootc switch --quiet "$image"; then
     echo "$host: bootc switch başarısız" >&2
     exit 1
 fi
+# Eski imajlarda systemd-gpt-auto-generator /boot'a bir automount koyar; kapanışta ostree aşamalı
+# imajı yazamaz ve makine eski imajla açılır. Automount durdurulur, /boot ostree'nin bağladığı gibi
+# (/sysroot/boot, salt okunur) yeniden bağlanır.
+on sudo sh -s <<'SH' || echo "$host: /boot automount'u düzeltilemedi" >&2
+systemctl is-active -q boot.automount || exit 0
+systemctl stop boot.automount
+mountpoint -q /boot || { mount --bind /sysroot/boot /boot && mount -o remount,bind,ro /boot; }
+SH
 if reboot_and_wait && [ "$(booted)" = "$image" ] && health; then
     echo "$host: $image ile açıldı"
     exit 0
